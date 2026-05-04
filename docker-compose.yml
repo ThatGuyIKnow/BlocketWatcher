@@ -1,0 +1,70 @@
+services:
+  blocketwatcher:
+    build: .
+    container_name: blocketwatcher
+    restart: unless-stopped
+    volumes:
+      - blocket_data:/data
+    environment:
+
+      # -----------------------------------------------------------------------
+      # Gotify push notifications
+      # Set GOTIFY_URL and GOTIFY_TOKEN to enable.  Leave URL empty to disable.
+      # -----------------------------------------------------------------------
+      GOTIFY_URL:             ""           # e.g. http://gotify.home:80
+      GOTIFY_TOKEN:           ""           # Application token from Gotify UI
+      GOTIFY_PRIORITY_NORMAL: "5"          # Priority for sell-speed alerts
+      GOTIFY_PRIORITY_DEAL:   "8"          # Priority for price-deal alerts
+
+      # -----------------------------------------------------------------------
+      # Alert thresholds
+      # -----------------------------------------------------------------------
+
+      # Fire a price alert when:  actual_price / estimated_price <= this value
+      # 0.75 = notify when the listing is priced at ≤75 % of the component estimate
+      #        (i.e. at least 25 % below what the parts are worth)
+      THRESHOLD_PRICE_RATIO: "0.75"
+
+      # Minimum price-estimate credibility (0–1) before a price alert fires.
+      # Prevents spam during the early cold-start phase when estimates are still
+      # based mostly on seed prices rather than real market observations.
+      THRESHOLD_MIN_PRICE_CREDIBILITY: "0.25"
+
+      # Ignore listings priced below this (SEK) — filters out component parts,
+      # broken machines, or giveaways that aren't full PC sales.
+      THRESHOLD_MIN_PRICE_SEK: "1000"
+
+      # Fire a sell-speed alert when the listing's z-score >= this value.
+      # z = (90-day avg sell time − actual sell time) / std_dev
+      # 1.5 ≈ top 7 % fastest sellers; 2.0 ≈ top 2 %
+      THRESHOLD_SELL_SPEED_Z: "1.5"
+
+      # Minimum sell-speed credibility before a speed alert fires.
+      # Credibility grows with the number of confirmed sales in the 90-day window.
+      THRESHOLD_MIN_SPEED_CREDIBILITY: "0.30"
+
+      # Set to "true" to suppress individual price/speed alerts and only notify
+      # when BOTH thresholds are exceeded at the same time (strongest signal).
+      THRESHOLD_COMBINED_ONLY: "false"
+
+      # -----------------------------------------------------------------------
+      # Polling behaviour
+      # -----------------------------------------------------------------------
+
+      # How often to poll Blocket (seconds).  30 min is a reasonable default;
+      # shorter intervals increase detection speed but also API request rate.
+      POLL_INTERVAL_SECONDS: "1800"
+
+      # How many result pages to fetch per poll (~30 listings per page).
+      POLL_PAGES: "3"
+
+      # Blocket search query.  "dator" = computer (Swedish).
+      SEARCH_QUERY: "dator"
+
+      # -----------------------------------------------------------------------
+      # Database
+      # -----------------------------------------------------------------------
+      DB_PATH: "/data/blocket_watcher.db"
+
+volumes:
+  blocket_data:

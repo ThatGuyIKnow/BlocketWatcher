@@ -1,0 +1,38 @@
+# BlocketWatcher settings
+# Edit this file to configure notifications and alert thresholds.
+
+[gotify]
+# URL of your Gotify server (no trailing slash).
+# Leave url empty to disable Gotify notifications.
+url   = ""
+token = ""
+# Priority 1–10 (Gotify default: 5 = normal, 8 = high)
+priority_normal = 5
+priority_deal   = 8
+
+[thresholds]
+# --- Price alerts (triggered on new listings) ---
+# Notify when actual_price / estimated_price is at or below this value.
+# 0.70 = notify when price is ≤ 70 % of estimate (a 30 % discount vs estimate).
+price_ratio = 0.75
+
+# Minimum price-estimate credibility (0–1) required before a price alert fires.
+# Prevents alerts based purely on seed prices with no real data behind them.
+min_price_credibility = 0.25
+
+# Minimum listing price (SEK) to bother alerting on.
+# Filters out component-only sales, free giveaways, etc.
+min_price_sek = 1000
+
+# --- Sell-speed alerts (triggered when a listing is confirmed sold) ---
+# Notify when a listing's sell-speed z-score is at or above this value.
+# 1.5 ≈ top ~7 % fastest; 2.0 ≈ top ~2 % fastest.
+sell_speed_z = 1.5
+
+# Minimum sell-speed credibility required before a speed alert fires.
+min_speed_credibility = 0.30
+
+# --- Combined alert ---
+# Notify when BOTH conditions hold simultaneously
+# (price below threshold AND sold quickly).  Set to true to enable.
+combined_only = false
